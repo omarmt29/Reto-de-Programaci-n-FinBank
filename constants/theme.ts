@@ -1,53 +1,43 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Colores para APIs de React Navigation / Expo que no usan tokens NativeWind.
+ * Valores alineados con `components/ui/gluestack-ui-provider/config` (tema dark).
  */
 
-import { Platform } from 'react-native';
-
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
 export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
+  primary: 'rgb(61, 152, 238)',
+  secondary: 'rgb(163, 163, 163)',
 };
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+export const BackgroundColors = {
+  primary: 'rgb(24, 24, 27)',
+  secondary: 'rgb(39, 38, 37)',
+};
+  
+export const NavigationColors = {
+  tabBarActive: Colors.primary,
+  tabBarInactive: Colors.secondary,
+};
+
+/**
+ * Fondos sólidos con tokens Gluestack (válidos en React Native).
+ * Bordes gruesos + `shadow-card-float` (tailwind.config) para relieve elegante.
+ */
+export const accountCardClass = {
+  ahorros:
+    'overflow-hidden rounded-2xl border-2 border-success-600 bg-success-500 p-[20px] shadow-card-float',
+  corriente:
+    'overflow-hidden rounded-2xl border-2 border-secondary-300 bg-secondary-600 p-[20px] shadow-card-float',
+  default:
+    'overflow-hidden rounded-2xl border-2 border-info-400 bg-info-700 p-[20px] shadow-card-float',
+} as const;
+
+export function getAccountCardClass(accountType: string): string {
+  if (accountType === 'ahorros') return accountCardClass.ahorros;
+  if (accountType === 'corriente') return accountCardClass.corriente;
+  return accountCardClass.default;
+}
+
+
+/** Misma línea visual que las tarjetas del carousel (bloques de contenido). */
+export const surfaceCardClass =
+  'overflow-hidden rounded-2xl border border-outline-400/20 bg-secondary-100/20 p-[18px] shadow-card-float';

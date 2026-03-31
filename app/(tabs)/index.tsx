@@ -1,98 +1,74 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { ImageBackground, Pressable } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import { ScreenContent } from '@/components/screen-content';
+import { Box } from '@/components/ui/box';
+import { Carousel } from '@/components/ui/carousel';
+import { Text } from '@/components/ui/text';
+import { useAuth } from '@/contexts/auth-context';
+
+import backgroundImage from '@/assets/images/header-bg2.png';
+import RecentTransactions from '@/components/RecentTransactions';
+import BankCard from '@/components/ui/bankcard';
+import { Colors } from '@/constants/theme';
 import { Link } from 'expo-router';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const { accounts, userProfile } = useAuth();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <ScreenContent
+      fullBleedTop={
+        <ImageBackground
+          source={backgroundImage}
+          resizeMode="cover"
+          className="mb-4 w-full overflow-hidden">
+          <Box className="bg-black/35 px-4 flex flex-row items-center py-8">
+            <Text size="2xl" bold style={{ color: 'white'}}> ¡Hola, </Text>
+            <Text size="2xl" bold style={{ color: Colors.primary }}>
+               {userProfile?.name}!
+            </Text>
+          </Box>
+        </ImageBackground>
+      }>
+      <Box className="min-h-0 flex-1 flex-col pb-8">
+        <Box className="mb-8 shrink-0">
+          <Text size="lg" bold style={{ color: Colors.primary }}>
+            Mis productos
+          </Text>
+        </Box>
+
+        <Box className="shrink-0">
+          <Carousel
+            data={accounts}
+            renderItem={({ item }) => (
+              <Link
+              key={item.id}
+              href={{
+                pathname: '/accounts/[id]',
+                params: { id: item.id },
+              }}
+              asChild>
+              <Pressable>
+               <BankCard account={item} key={item.id} extendable={false} />
+              </Pressable>
+              </Link>
+            )}
+          />
+        </Box>
+
+        {/*
+          min-h-0 + flex-1 en la cadena: en Android el ScrollView de Recientes
+          suele quedar en altura 0 si el padre intermedio no participa en el flex.
+        */}
+        <Box className="mt-5 min-h-0 flex-1 flex-col">
+          <Text size="lg" className="shrink-0" bold style={{ color: Colors.primary }}>
+            Transacciones recientes
+          </Text>
+          <Box className="mt-5 min-h-0 flex-1">
+            <RecentTransactions />
+          </Box>
+        </Box>
+      </Box>
+    </ScreenContent>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});

@@ -1,0 +1,119 @@
+{
+  "credentials": {
+    "email": "maria@finbank.demo",
+    "password": "finbank"
+  },
+  "userProfile": {
+    "id": "usr_001",
+    "name": "María González",
+    "email": "maria@finbank.demo",
+    "avatar": "https://i.pravatar.cc/150?u=finbank-maria"
+  },
+  "accounts": [
+    {
+      "id": "acc_ahorros_01",
+      "balance": 4250.00,
+      "currency": "EUR",
+      "type": "ahorros",
+      "ownerId": "usr_001"
+    },
+    {
+      "id": "acc_corriente_02",
+      "balance": 892.00,
+      "currency": "DO",
+      "type": "corriente",
+      "ownerId": "usr_001"
+    },
+    {
+      "id": "acc_credito_03",
+      "balance": 892.00,
+      "currency": "USD",
+      "type": "credito",
+      "ownerId": "usr_001"
+    }
+  ],
+  "transactions": [
+  
+    {
+      "id": "txn_005",
+      "amount": 75,
+      "date": "2026-03-31T08:20:00.000Z",
+      "type": "retiro",
+      "fromAccountId": "acc_corriente_02",
+      "toAccountId": "",
+      "description": "Café y desayuno"
+    },
+    {
+      "id": "txn_006",
+      "amount": 300,
+      "date": "2026-03-29T10:05:00.000Z",
+      "type": "depósito",
+      "fromAccountId": "856125498789",
+      "toAccountId": "acc_ahorros_01",
+      "description": "Transferencia recibida — cliente"
+    },
+    {
+      "id": "txn_007",
+      "amount": 50,
+      "date": "2026-03-29T12:40:00.000Z",
+      "type": "retiro",
+      "fromAccountId": "acc_credito_03",
+      "toAccountId": "",
+      "description": "Pago de transporte"
+    },
+    {
+      "id": "txn_008",
+      "amount": 90,
+      "date": "2026-03-29T15:10:00.000Z",
+      "type": "retiro",
+      "fromAccountId": "acc_credito_03",
+      "toAccountId": "",
+      "description": "Compra en línea"
+    },
+    {
+      "id": "txn_009",
+      "amount": 150,
+      "date": "2026-03-29T18:30:00.000Z",
+      "type": "depósito",
+      "fromAccountId": "acc_corriente_01",
+      "toAccountId": "9481256298718",
+      "description": "Reembolso recibido"
+    },
+    {
+      "id": "txn_001",
+      "amount": 500,
+      "date": "2026-03-28T10:30:00.000Z",
+      "type": "depósito",
+      "fromAccountId": "",
+      "toAccountId": "acc_ahorros_01",
+      "description": "Transferencia entrante — nómina"
+    },
+    {
+      "id": "txn_002",
+      "amount": 45,
+      "date": "2026-03-27T14:15:00.000Z",
+      "type": "retiro",
+      "fromAccountId": "acc_corriente_01",
+      "toAccountId": "",
+      "description": "Pago con tarjeta — supermercado"
+    },
+    {
+      "id": "txn_003",
+      "amount": 200,
+      "date": "2026-03-26T09:00:00.000Z",
+      "type": "depósito",
+      "fromAccountId": "",
+      "toAccountId": "acc_corriente_01",
+      "description": "Bizum recibido"
+    },
+    {
+      "id": "txn_004",
+      "amount": 120,
+      "date": "2026-03-25T16:45:00.000Z",
+      "type": "retiro",
+      "fromAccountId": "acc_ahorros_01",
+      "toAccountId": "acc_corriente_01",
+      "description": "Traspaso a cuenta corriente"
+    }
+  ]
+}
