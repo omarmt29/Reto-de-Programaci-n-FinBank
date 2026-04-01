@@ -69,10 +69,7 @@ export default function HomeScreen() {
               />
             </Box>
 
-            {/*
-              min-h-0 + flex-1 en la cadena: en Android el ScrollView de Recientes
-              suele quedar en altura 0 si el padre intermedio no participa en el flex.
-            */}
+          
             <Box className="mt-5 min-h-0 flex-1 flex-col">
               <Box className="flex flex-row items-center justify-between">
                 <Text

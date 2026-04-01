@@ -1,7 +1,4 @@
-/**
- * Colores para APIs de React Navigation / Expo que no usan tokens NativeWind.
- * Valores alineados con `components/ui/gluestack-ui-provider/config` (tema dark).
- */
+
 
 export const Colors = {
   primary: 'rgb(61, 152, 238)',
@@ -18,10 +15,7 @@ export const NavigationColors = {
   tabBarInactive: Colors.secondary,
 };
 
-/**
- * Fondos sólidos con tokens Gluestack (válidos en React Native).
- * Bordes gruesos + `shadow-card-float` (tailwind.config) para relieve elegante.
- */
+
 export const accountCardClass = {
   ahorros:
     'overflow-hidden rounded-2xl border-2 border-success-600 bg-success-500 p-[20px] shadow-card-float',
@@ -38,6 +32,5 @@ export function getAccountCardClass(accountType: string): string {
 }
 
 
-/** Misma línea visual que las tarjetas del carousel (bloques de contenido). */
 export const surfaceCardClass =
   'overflow-hidden rounded-2xl border border-outline-400/20 bg-secondary-100/20 p-[18px] shadow-card-float';

@@ -20,12 +20,7 @@ export function AccountTypeIcon({
     }
     return <CreditCard size={size} color={color} strokeWidth={1.5} />;
 }
-  
 
-/**
- * Miles con coma y dos decimales (ej. 3,454.00). Evita ambigüedad en móvil
- * frente a locales solo-enteros tipo es-ES ("3.454").
- */
 export function formatBalanceForDisplay(amount: number): string {
   return amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,
@@ -44,7 +39,6 @@ export function accountTypeLabel(type: string): string {
 export type TransactionFilterCriteria = {
   accountId?: string;
   maxAmount: number;
-  /** Inicio del día local (solo fecha). Si es null, no se filtra por fecha. */
   fromLocalDay: Date | null;
   descriptionQuery: string;
 };
