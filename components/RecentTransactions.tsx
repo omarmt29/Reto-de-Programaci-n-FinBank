@@ -10,10 +10,13 @@ import TransactionCard from './ui/transactioncard';
 export default function RecentTransactions() {
   const { accounts, transactions } = useAuth();
 
-  const recentTransactions = useMemo(
-    () => transactions.slice(0, 5),
-    [transactions]
-  );
+  const recentTransactions = useMemo(() => {
+    return [...transactions]
+      .sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      )
+      .slice(0, 5);
+  }, [transactions]);
   if (transactions.length === 0) {
     return (
       <Box

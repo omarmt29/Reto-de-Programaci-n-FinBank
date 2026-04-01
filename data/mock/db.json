@@ -1,39 +1,43 @@
 {
-  "credentials": {
-    "email": "maria@finbank.demo",
-    "password": "finbank"
-  },
-  "userProfile": {
-    "id": "usr_001",
-    "name": "María González",
-    "email": "maria@finbank.demo",
-    "avatar": "https://i.pravatar.cc/150?u=finbank-maria"
-  },
+  "credentials": [
+    {
+      "id": "cred_001",
+      "email": "maria@finbank.demo",
+      "password": "finbank"
+    }
+  ],
+  "userProfile": [
+    {
+      "id": "usr_001",
+      "name": "María González",
+      "email": "maria@finbank.demo",
+      "avatar": "https://i.pravatar.cc/150?u=finbank-maria"
+    }
+  ],
   "accounts": [
     {
       "id": "acc_ahorros_01",
-      "balance": 4250.00,
+      "balance": 4050,
       "currency": "EUR",
       "type": "ahorros",
       "ownerId": "usr_001"
     },
     {
       "id": "acc_corriente_02",
-      "balance": 892.00,
+      "balance": 1092,
       "currency": "DO",
       "type": "corriente",
       "ownerId": "usr_001"
     },
     {
       "id": "acc_credito_03",
-      "balance": 892.00,
+      "balance": 892,
       "currency": "USD",
       "type": "credito",
       "ownerId": "usr_001"
     }
   ],
   "transactions": [
-  
     {
       "id": "txn_005",
       "amount": 75,
@@ -114,6 +118,24 @@
       "fromAccountId": "acc_ahorros_01",
       "toAccountId": "acc_corriente_01",
       "description": "Traspaso a cuenta corriente"
+    },
+    {
+      "id": "txn_1775073456409",
+      "amount": 100,
+      "date": "2026-04-01T19:57:36.409Z",
+      "type": "retiro",
+      "fromAccountId": "acc_ahorros_01",
+      "toAccountId": "acc_corriente_02",
+      "description": "Test"
+    },
+    {
+      "id": "txn_1775073676925",
+      "amount": 100,
+      "date": "2026-04-01T20:01:16.925Z",
+      "type": "retiro",
+      "fromAccountId": "acc_ahorros_01",
+      "toAccountId": "acc_corriente_02",
+      "description": "Otro test"
     }
   ]
 }

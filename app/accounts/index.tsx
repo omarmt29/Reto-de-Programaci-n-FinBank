@@ -1,71 +1,49 @@
 import { Link, Stack } from 'expo-router';
 import { Pressable, ScrollView } from 'react-native';
 
+import { AccountsBrowseSkeleton } from '@/components/finbank-skeletons';
+import BankCard from '@/components/ui/bankcard';
 import { ScreenContent } from '@/components/screen-content';
+import { UserDataStatusBanner } from '@/components/user-data-status-banner';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
-import { surfaceCardClass } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
-import type { Account, Transaction } from '@/data/types';
 
-function currencyForTransaction(t: Transaction, accounts: Account[]) {
-  const accId = t.type === 'depósito' ? t.toAccountId : t.fromAccountId;
-  return accounts.find((a) => a.id === accId)?.currency ?? accounts[0]?.currency ?? '';
-}
-
-export default function TransactionsListScreen() {
-  const { accounts, transactions } = useAuth();
-  const sorted = [...transactions].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  );
+export default function AccountsIndexScreen() {
+  const { accounts, isUserDataLoading } = useAuth();
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Movimientos' }} />
+      <Stack.Screen options={{ title: 'Cuentas' }} />
       <ScreenContent className="px-5 pb-28">
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <Text size="sm" className="mb-4 text-typography-400">
-            Toca un movimiento para ver el detalle.
-          </Text>
-          <Box className="gap-3">
-            {sorted.map((transaction) => {
-              const cur = currencyForTransaction(transaction, accounts);
-              const isIn = transaction.type === 'depósito';
-              return (
+        <UserDataStatusBanner />
+
+        {isUserDataLoading ? (
+          <AccountsBrowseSkeleton />
+        ) : (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerClassName="pb-6">
+            <Text size="sm" className="mb-5 text-typography-400">
+              Toca una cuenta para ver movimientos y detalle.
+            </Text>
+            <Box className="gap-4">
+              {accounts.map((account) => (
                 <Link
-                  key={transaction.id}
+                  key={account.id}
                   href={{
-                    pathname: '/transactions/[id]',
-                    params: { id: transaction.id },
+                    pathname: '/accounts/[id]',
+                    params: { id: account.id },
                   }}
                   asChild>
                   <Pressable>
-                    <Box
-                      className={`${surfaceCardClass} rounded-2xl border border-outline-200 p-4`}>
-                      <Box className="mb-2 flex flex-row items-center justify-between">
-                        <Text size="sm" className="text-typography-500">
-                          {new Date(transaction.date).toLocaleDateString('es-ES')}
-                        </Text>
-                        <Text
-                          size="lg"
-                          bold
-                          className={
-                            isIn ? 'text-green-600' : 'text-red-500'
-                          }>
-                          {isIn ? '+' : '-'}
-                          {transaction.amount} {cur}
-                        </Text>
-                      </Box>
-                      <Text size="sm" className="text-typography-900">
-                        {transaction.description}
-                      </Text>
-                    </Box>
+                    <BankCard account={account} />
                   </Pressable>
                 </Link>
-              );
-            })}
-          </Box>
-        </ScrollView>
+              ))}
+            </Box>
+          </ScrollView>
+        )}
       </ScreenContent>
     </>
   );

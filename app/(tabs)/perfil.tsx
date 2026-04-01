@@ -2,16 +2,18 @@ import { Link, useRouter } from 'expo-router';
 import { LogOut } from 'lucide-react-native';
 import { Image, Pressable, ScrollView } from 'react-native';
 
+import { ProfileScreenSkeleton } from '@/components/finbank-skeletons';
+import BankCard from '@/components/ui/bankcard';
 import { ScreenContent } from '@/components/screen-content';
+import { UserDataStatusBanner } from '@/components/user-data-status-banner';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
 import { Colors, surfaceCardClass } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
-import BankCard from '@/components/ui/bankcard';
 
 
 export default function PerfilScreen() {
-  const { logout, userProfile, accounts } = useAuth();
+  const { logout, userProfile, accounts, isUserDataLoading } = useAuth();
   const router = useRouter();
 
   const handleLogout = () => {
@@ -21,6 +23,11 @@ export default function PerfilScreen() {
 
   return (
     <ScreenContent className="px-5 ">
+      <UserDataStatusBanner />
+      {isUserDataLoading ? (
+        <ProfileScreenSkeleton />
+      ) : null}
+      {!isUserDataLoading ? (
       <ScrollView
         className="flex-1"
         contentContainerClassName="pb-6"
@@ -94,6 +101,7 @@ export default function PerfilScreen() {
             </Text>
          </Box>
       </ScrollView>
+      ) : null}
     </ScreenContent>
   );
 }

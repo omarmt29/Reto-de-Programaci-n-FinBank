@@ -5,30 +5,31 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 
-import finbankUserJson from '@/data/mock/finbank-user.json';
-import type {
-  Account,
-  FinbankMockData,
-  Transaction,
-  UserProfile,
-} from '@/data/types';
-
-const MOCK_USER = finbankUserJson as FinbankMockData;
+import demoDb from '@/data/mock/db.json';
+import type { Account, Transaction, UserProfile } from '@/data/types';
+import { delay, fetchCredentials, fetchUserDashboard } from '@/lib/finbank-api';
 
 const AUTH_STORAGE_KEY = '@finbank/isAuthenticated';
+const MIN_SKELETON_MS = 420;
 
-export const DEMO_LOGIN_EMAIL = MOCK_USER.credentials.email;
-export const DEMO_LOGIN_PASSWORD = MOCK_USER.credentials.password;
+const demoCred = demoDb.credentials[0];
+
+export const DEMO_LOGIN_EMAIL = demoCred.email;
+export const DEMO_LOGIN_PASSWORD = demoCred.password;
 
 type AuthContextValue = {
   isAuthenticated: boolean;
   isReady: boolean;
-  login: (email: string, password: string) => boolean;
+  isUserDataLoading: boolean;
+  userDataError: string | null;
+  login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
+  refetchUserData: (opts?: { silent?: boolean }) => Promise<void>;
   userProfile: UserProfile | null;
   accounts: Account[];
   transactions: Transaction[];
@@ -36,15 +37,16 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function matchesCredentials(email: string, password: string): boolean {
-  const e = email.trim().toLowerCase();
-  const expectedEmail = MOCK_USER.credentials.email.trim().toLowerCase();
-  return e === expectedEmail && password === MOCK_USER.credentials.password;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [isUserDataLoading, setIsUserDataLoading] = useState(false);
+  const [userDataError, setUserDataError] = useState<string | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  const loadGen = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,30 +63,96 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback((email: string, password: string) => {
-    const ok = matchesCredentials(email, password);
-    if (ok) {
-      setIsAuthenticated(true);
-      void AsyncStorage.setItem(AUTH_STORAGE_KEY, 'true');
+  const runDashboardLoad = useCallback(
+    async (myGen: number, opts?: { silent?: boolean }) => {
+      const silent = opts?.silent ?? false;
+      const started = Date.now();
+      if (!silent) {
+        setIsUserDataLoading(true);
+      }
+      setUserDataError(null);
+      try {
+        const data = await fetchUserDashboard();
+        const elapsed = Date.now() - started;
+        if (!silent && elapsed < MIN_SKELETON_MS) {
+          await delay(MIN_SKELETON_MS - elapsed);
+        }
+        if (myGen !== loadGen.current) return;
+        setUserProfile(data.userProfile);
+        setAccounts(data.accounts);
+        setTransactions(data.transactions);
+      } catch (e) {
+        if (myGen !== loadGen.current) return;
+        const message =
+          e instanceof Error ? e.message : 'No se pudo conectar con el servidor.';
+        setUserDataError(`${message} ¿Está corriendo npm run api?`);
+        setUserProfile(null);
+        setAccounts([]);
+        setTransactions([]);
+      } finally {
+        if (myGen === loadGen.current && !silent) {
+          setIsUserDataLoading(false);
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      loadGen.current += 1;
+      setUserProfile(null);
+      setAccounts([]);
+      setTransactions([]);
+      setUserDataError(null);
+      setIsUserDataLoading(false);
+      return;
     }
-    return ok;
+    const myGen = ++loadGen.current;
+    void runDashboardLoad(myGen);
+  }, [isAuthenticated, runDashboardLoad]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    try {
+      const creds = await fetchCredentials();
+      const e = email.trim().toLowerCase();
+      const match = creds.find(
+        (c) =>
+          c.email.trim().toLowerCase() === e && c.password === password
+      );
+      if (!match) return false;
+      setIsAuthenticated(true);
+      await AsyncStorage.setItem(AUTH_STORAGE_KEY, 'true');
+      return true;
+    } catch {
+      return false;
+    }
   }, []);
 
   const logout = useCallback(() => {
+    loadGen.current += 1;
     setIsAuthenticated(false);
     void AsyncStorage.removeItem(AUTH_STORAGE_KEY);
   }, []);
 
-  const userProfile = isAuthenticated ? MOCK_USER.userProfile : null;
-  const accounts = isAuthenticated ? MOCK_USER.accounts : [];
-  const transactions = isAuthenticated ? MOCK_USER.transactions : [];
+  const refetchUserData = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!isAuthenticated) return;
+      const myGen = ++loadGen.current;
+      await runDashboardLoad(myGen, opts);
+    },
+    [isAuthenticated, runDashboardLoad]
+  );
 
   const value = useMemo(
     () => ({
       isAuthenticated,
       isReady,
+      isUserDataLoading,
+      userDataError,
       login,
       logout,
+      refetchUserData,
       userProfile,
       accounts,
       transactions,
@@ -92,8 +160,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       isAuthenticated,
       isReady,
+      isUserDataLoading,
+      userDataError,
       login,
       logout,
+      refetchUserData,
       userProfile,
       accounts,
       transactions,
